@@ -1,0 +1,7 @@
+{
+  "pm_kisan": ["PM-KISAN", "PM KISAN", "PMKISAN", "Pradhan Mantri Kisan Samman Nidhi", "PM-Kisan Samman Nidhi",
+               "பிஎம் கிசான்", "பி.எம். கிசான்", "பிரதம மந்திரி கிசான் சம்மான் நிதி", "பிரதமரின் கிசான் சம்மான் நிதி"],
+  "pmfby": ["PMFBY", "Pradhan Mantri Fasal Bima Yojana", "PM Fasal Bima Yojana",
+            "பிரதம மந்திரி பயிர் காப்பீட்டுத் திட்டம்", "பிரதமரின் பயிர் காப்பீட்டுத் திட்டம்"],
+  "kcc": ["Kisan Credit Card", "KCC", "கிசான் கிரெடிட் கார்டு"]
+}

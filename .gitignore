@@ -1,0 +1,71 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+data/raw/*
+data/processed/*
+data/graph_exports/*
+!data/**/.gitkeep
+chroma_db/
+neo4j_data/
+node_modules/
+.DS_Store
+eval/results/*
+!eval/results/.gitkeep
+# Python environments and cache
+.venv/
+.venv_paddle/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies
+node_modules/
+
+# Database and model storage
+chroma_db/
+neo4j_data/
+hf_cache/
+models/
+
+# Feedback and generated data
+data/feedback/
+
+# Backups and staging
+*_backup*/
+*_staging/
+*.zip
+
+# Temporary files
+ocr_check.txt
+# All backup and staging folders
+*backup*/
+*staging*/
+
+# Generated backup files
+*.bak
+*.tmp
+# Private and generated datasets
+data/
+approval_review.csv
+approval_review_completed.csv
+q020_source_page104.png
+
+# Old configuration and temporary scripts
+Dockerfile_before_ocr
+requirements_before_ocr.txt
+fix_phase5_docs.py
+fix_phase5_patch.py
+fix_phase5_test.py
+# Backup and draft files
+*_backup*
+*_draft*
+*.before_scheme_context
+*before_compatibility*
