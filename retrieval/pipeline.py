@@ -60,6 +60,6 @@ def retrieve(query: str, mode: str = "hybrid_rerank", k: int | None = None) -> l
     if mode == "hybrid":
         return [Hit(chunks[i], sc, rk) for i, sc, rk in fused[:k]]
 
-    cands = [chunks[i] for i, _, _ in fused[:cand_k]]
+    cands = [chunks[i] for i, _, _ in fused[: max(s.rerank_candidates, k)]]
     rank_of = {i: rk for i, _, rk in fused}
     return [Hit(c, sc, rank_of[c["chunk_id"]]) for c, sc in rerank(query, cands, k)]

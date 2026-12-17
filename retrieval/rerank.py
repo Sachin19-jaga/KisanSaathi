@@ -23,7 +23,7 @@ def rerank(query: str, candidates: list[dict], top_k: int) -> list[tuple[dict, f
         return []
     if get_settings().reranker_backend == "none":
         return [(c, 0.0) for c in candidates[:top_k]]
-    pairs = [(query, c["text"][:1500]) for c in candidates]
+    pairs = [(query, c["text"][: get_settings().rerank_chars]) for c in candidates]
     scores = _get_model().predict(pairs, batch_size=8)
     ranked = sorted(zip(candidates, (float(s) for s in scores)), key=lambda x: -x[1])
     return ranked[:top_k]

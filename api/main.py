@@ -23,6 +23,33 @@ app.include_router(ui_router)
 mount_ui(app)  # serves frontend/dist at /app/ when built
 
 
+def _warmup() -> None:
+    """Load models + BM25 once so the first user request is not 30s slower than the rest."""
+    import time
+
+    t = time.time()
+    try:
+        from retrieval.embed import embed_query
+        from retrieval.pipeline import _load
+        from retrieval.rerank import rerank
+
+        _load()
+        embed_query("warmup")
+        if settings.reranker_backend != "none":
+            rerank("warmup", [{"text": "warmup"}], 1)
+        log.info("warmup done in %.1fs", time.time() - t)
+    except Exception as e:  # never block startup
+        log.warning("warmup skipped: %s", e)
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    if settings.warmup_on_start and settings.embedding_backend != "hash":
+        import threading
+
+        threading.Thread(target=_warmup, daemon=True).start()
+
+
 def check_neo4j() -> dict:
     try:
         driver = GraphDatabase.driver(

@@ -17,9 +17,20 @@ log = logging.getLogger("retrieval.index")
 BATCH = 64
 
 
+_client = None
+
+
+def _get_client():
+    """One shared Chroma client (creating a PersistentClient per query is slow)."""
+    global _client
+    if _client is None:
+        _client = chromadb.PersistentClient(path=get_settings().chroma_dir)
+    return _client
+
+
 def get_collection(reset: bool = False):
     s = get_settings()
-    client = chromadb.PersistentClient(path=s.chroma_dir)
+    client = _get_client()
     if reset:
         try:
             client.delete_collection(s.chroma_collection)

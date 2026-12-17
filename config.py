@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     top_k: int = 5
     candidate_k: int = 30
     rrf_k: int = 60
+    rerank_candidates: int = 15  # candidates sent to the cross-encoder (~0.5s each on CPU); eval: same MRR/recall as 30
+    rerank_chars: int = 1500  # max chars of each candidate passed to the reranker
+    query_cache_size: int = 128  # identical repeated questions are answered from memory (0 = off)
+    warmup_on_start: bool = True  # preload embedder, reranker and BM25 at startup
     rerank_min_score: float = 0.15  # below this the answer is "not found" (tune in Phase 3)
     max_context_chars: int = 1400
     llm_temperature: float = 0.1

@@ -1,8 +1,11 @@
+import threading
+from collections import OrderedDict
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from config import get_settings
 from generation.answer import LLMUnavailable, answer_question
 from retrieval.pipeline import MODES, reload, retrieve
 
@@ -15,10 +18,27 @@ class AskRequest(BaseModel):
     k: int = Field(5, ge=1, le=10)
 
 
+_cache: OrderedDict = OrderedDict()  # identical repeated questions are served from memory
+_cache_lock = threading.Lock()
+
+
 @router.post("/ask")
 def ask(req: AskRequest):
+    size = get_settings().query_cache_size
+    key = (req.question.strip().lower(), req.mode, req.k)
+    if size > 0:
+        with _cache_lock:
+            if key in _cache:
+                _cache.move_to_end(key)
+                return {**_cache[key], "cached": True}
     try:
-        return answer_question(req.question, req.mode, req.k)
+        result = answer_question(req.question, req.mode, req.k)
+        if size > 0:
+            with _cache_lock:
+                _cache[key] = result
+                while len(_cache) > size:
+                    _cache.popitem(last=False)
+        return result
     except FileNotFoundError as e:
         raise HTTPException(409, str(e))
     except LLMUnavailable as e:
@@ -49,4 +69,6 @@ def reindex():
     from retrieval.index import build_index
 
     stats = build_index()
+    with _cache_lock:
+        _cache.clear()
     return {**stats, "bm25_chunks": reload()}
